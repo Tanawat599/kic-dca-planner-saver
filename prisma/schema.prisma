@@ -7,8 +7,192 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum AssetType {
+  TH_STOCK
+  US_STOCK
+  ETF
+  MUTUAL_FUND
+  GOLD
+  FOREX
+  CRYPTO
+}
+
+enum PriceSource {
+  LIVE_API
+  CACHED_API
+  SEEDED_DEMO
+}
+
+enum PortfolioType {
+  DEMO
+  SIMULATED
+}
+
+enum TransactionType {
+  BUY
+  SELL
+  DEPOSIT
+  WITHDRAWAL
+  DIVIDEND
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  name         String
+  baseCurrency String           @default("THB")
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  portfolios      Portfolio[]
+  favorites       Favorite[]
+  investmentPlans InvestmentPlan[]
+}
+
+model Asset {
+  id             String      @id @default(cuid())
+  symbol         String      @unique
+  providerSymbol String?
+  name           String
+  assetType      AssetType
+  exchange       String
+  currency       String      @default("THB")
+  sector         String?
+  description    String?
+  isDemoSeeded   Boolean     @default(true)
+  currentPrice   Decimal     @db.Decimal(20, 6)
+  previousClose  Decimal     @db.Decimal(20, 6)
+  dailyChange    Decimal     @db.Decimal(20, 6)
+  dailyChangePct Decimal     @db.Decimal(12, 4)
+  priceSource    PriceSource @default(SEEDED_DEMO)
+  lastPriceAt    DateTime    @default(now())
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  marketPrices MarketPrice[]
+  holdings     Holding[]
+  transactions Transaction[]
+  favorites    Favorite[]
+
+  @@index([assetType])
+  @@index([symbol])
+}
+
+model MarketPrice {
+  id        String      @id @default(cuid())
+  assetId   String
+  date      DateTime
+  open      Decimal?    @db.Decimal(20, 6)
+  high      Decimal?    @db.Decimal(20, 6)
+  low       Decimal?    @db.Decimal(20, 6)
+  close     Decimal     @db.Decimal(20, 6)
+  volume    Decimal?    @db.Decimal(24, 4)
+  source    PriceSource @default(SEEDED_DEMO)
+  createdAt DateTime    @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, date])
+  @@index([assetId, date])
+}
+
+model Portfolio {
+  id           String        @id @default(cuid())
+  userId       String
+  name         String
+  description  String?
+  type         PortfolioType @default(SIMULATED)
+  baseCurrency String        @default("THB")
+  initialCash  Decimal       @default(0) @db.Decimal(20, 4)
+  cashBalance  Decimal       @default(0) @db.Decimal(20, 4)
+  isDefault    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  holdings     Holding[]
+  transactions Transaction[]
+  snapshots    PortfolioSnapshot[]
+
+  @@index([userId])
+  @@index([type])
+}
+
+model Transaction {
+  id           String          @id @default(cuid())
+  portfolioId  String
+  assetId      String?
+  type         TransactionType
+  quantity     Decimal         @default(0) @db.Decimal(20, 6)
+  price        Decimal         @default(0) @db.Decimal(20, 6)
+  exchangeRate Decimal         @default(1) @db.Decimal(20, 6)
+  fee          Decimal         @default(0) @db.Decimal(20, 4)
+  totalAmount  Decimal         @db.Decimal(20, 4)
+  realizedPnl  Decimal?        @db.Decimal(20, 4)
+  notes        String?
+  executedAt   DateTime        @default(now())
+  createdAt    DateTime        @default(now())
+
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  asset     Asset?    @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([portfolioId, executedAt])
+  @@index([assetId])
+}
+
+model Holding {
+  id             String   @id @default(cuid())
+  portfolioId    String
+  assetId        String
+  quantity       Decimal  @db.Decimal(20, 6)
+  averageCost    Decimal  @db.Decimal(20, 6)
+  totalCostBasis Decimal  @db.Decimal(20, 4)
+  realizedPnl    Decimal  @default(0) @db.Decimal(20, 4)
+  updatedAt      DateTime @updatedAt
+
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  asset     Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([portfolioId, assetId])
+  @@index([portfolioId])
+  @@index([assetId])
+}
+
+model PortfolioSnapshot {
+  id              String   @id @default(cuid())
+  portfolioId     String
+  date            DateTime
+  totalValue      Decimal  @db.Decimal(20, 4)
+  investedCapital Decimal  @db.Decimal(20, 4)
+  cashBalance     Decimal  @db.Decimal(20, 4)
+  holdingsValue   Decimal  @db.Decimal(20, 4)
+  profitLoss      Decimal  @db.Decimal(20, 4)
+  returnPct       Decimal  @db.Decimal(12, 4)
+  createdAt       DateTime @default(now())
+
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@unique([portfolioId, date])
+  @@index([portfolioId, date])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  assetId   String
+  notes     String?
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, assetId])
+  @@index([userId])
+}
+
 model InvestmentPlan {
   id                String   @id @default(cuid())
+  userId            String?
   name              String
   description       String?
   initialInvestment Float
@@ -22,5 +206,8 @@ model InvestmentPlan {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
   @@index([createdAt])
+  @@index([userId])
 }

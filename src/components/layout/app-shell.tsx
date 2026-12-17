@@ -4,13 +4,18 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowLeftRight,
   BookOpen,
   BookmarkCheck,
+  Briefcase,
   Calculator,
-  LayoutDashboard,
+  Compass,
+  FlaskConical,
+  Home,
   Menu,
   Moon,
   Plus,
+  Star,
   Sun,
   X,
 } from "lucide-react";
@@ -24,29 +29,42 @@ interface NavItem {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   matchExact?: boolean;
+  badge?: string;
 }
 
-const NAV_ITEMS: NavItem[] = [
+interface NavSection {
+  title?: string;
+  items: NavItem[];
+}
+
+const NAV_SECTIONS: NavSection[] = [
   {
-    label: "Overview",
-    href: "/",
-    icon: LayoutDashboard,
-    matchExact: true,
+    items: [
+      { label: "Overview", href: "/", icon: Home, matchExact: true },
+      { label: "Portfolio", href: "/portfolio", icon: Briefcase },
+      { label: "Market Explorer", href: "/markets", icon: Compass },
+      { label: "Watchlist", href: "/watchlist", icon: Star },
+    ],
   },
   {
-    label: "DCA Calculator",
-    href: "/calculator",
-    icon: Calculator,
+    title: "TOOLS",
+    items: [
+      {
+        label: "Simulated Portfolio",
+        href: "/simulated",
+        icon: FlaskConical,
+        badge: "Paper",
+      },
+      { label: "DCA Planner", href: "/calculator", icon: Calculator },
+      { label: "Saved DCA Plans", href: "/plans", icon: BookmarkCheck },
+    ],
   },
   {
-    label: "Saved Plans",
-    href: "/plans",
-    icon: BookmarkCheck,
-  },
-  {
-    label: "About DCA",
-    href: "/about",
-    icon: BookOpen,
+    title: "MANAGE",
+    items: [
+      { label: "Transactions", href: "/transactions", icon: ArrowLeftRight },
+      { label: "About DCA", href: "/about", icon: BookOpen },
+    ],
   },
 ];
 
@@ -55,19 +73,61 @@ function getPageMeta(pathname: string): { title: string; description: string } {
     return {
       title: "Overview",
       description:
-        "Monitor your saved investment plans and explore Dollar-Cost Averaging.",
+        "Portfolio valuation, P&L performance, asset allocation, and holdings.",
+    };
+  }
+  if (pathname.startsWith("/portfolio")) {
+    return {
+      title: "Portfolio & Holdings",
+      description:
+        "Detailed position breakdown, average cost basis, and asset allocation.",
+    };
+  }
+  if (pathname === "/markets") {
+    return {
+      title: "Market Explorer",
+      description:
+        "Thai & US stocks, ETFs, mutual funds, gold, forex, and crypto.",
+    };
+  }
+  if (pathname.startsWith("/markets/")) {
+    return {
+      title: "Asset Detail",
+      description:
+        "Historical price chart, your holdings, average cost, and trade history.",
+    };
+  }
+  if (pathname.startsWith("/watchlist")) {
+    return {
+      title: "Watchlist & Favorites",
+      description:
+        "Track favorite assets, daily price moves, and quick portfolio exposure.",
+    };
+  }
+  if (pathname.startsWith("/simulated")) {
+    return {
+      title: "Simulated Portfolio",
+      description:
+        "Paper trading sandbox with virtual cash, BUY/SELL execution, and P&L tracking.",
+    };
+  }
+  if (pathname.startsWith("/transactions")) {
+    return {
+      title: "Transactions",
+      description:
+        "Complete ledger of buys, sells, deposits, withdrawals, dividends, and fees.",
     };
   }
   if (pathname.startsWith("/calculator")) {
     return {
-      title: "DCA Calculator",
+      title: "DCA Planner",
       description:
         "Model monthly contributions, compound growth projections, and save plans.",
     };
   }
   if (pathname === "/plans") {
     return {
-      title: "Saved Plans",
+      title: "Saved DCA Plans",
       description:
         "Review, search, inspect, and manage your saved DCA investment plans.",
     };
@@ -87,8 +147,8 @@ function getPageMeta(pathname: string): { title: string; description: string } {
     };
   }
   return {
-    title: "DCA Planner & Saver",
-    description: "Kasetsart Investment Club — Recruitment 2027",
+    title: "KIC Portfolio",
+    description: "Kasetsart Investment Club — Portfolio & DCA Platform",
   };
 }
 
@@ -147,46 +207,66 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const renderNavLinks = (onNavigate?: () => void) => (
-    <nav aria-label="Main navigation" className="flex flex-col gap-1 px-3 py-4">
-      <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Workspace
-      </p>
-      {NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const active = isActive(item);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-              active
-                ? "bg-[#0B1F3A] text-white shadow-xs dark:bg-[#2563EB]"
-                : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-            )}
-          >
-            <Icon
-              className={cn(
-                "h-4 w-4 shrink-0 transition-colors",
-                active
-                  ? "text-[#10B981] dark:text-white"
-                  : "text-muted-foreground group-hover:text-foreground"
-              )}
-            />
-            <span>{item.label}</span>
-          </Link>
-        );
-      })}
+    <nav aria-label="Main navigation" className="flex flex-col gap-5 px-3 py-4">
+      {NAV_SECTIONS.map((section, idx) => (
+        <div key={section.title ?? idx} className="space-y-1">
+          {section.title && (
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+              {section.title}
+            </p>
+          )}
+          {section.items.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "group flex items-center justify-between rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors",
+                  active
+                    ? "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
+                    : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                )}
+              >
+                <span className="flex items-center gap-2.5 truncate">
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0 transition-colors",
+                      active
+                        ? "text-violet-600 dark:text-violet-400"
+                        : "text-muted-foreground/80 group-hover:text-foreground"
+                    )}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {item.badge && (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                      active
+                        ? "bg-violet-200/70 text-violet-800 dark:bg-violet-500/30 dark:text-violet-200"
+                        : "bg-surface-muted text-muted-foreground"
+                    )}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-surface lg:flex">
-        <div className="flex h-16 items-center border-b border-border px-5">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-surface lg:flex">
+        <div className="flex h-16 items-center px-5">
           <Link href="/" className="focus:outline-none">
             <KicLogo />
           </Link>
@@ -194,14 +274,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex-1 overflow-y-auto">{renderNavLinks()}</div>
 
-        <div className="border-t border-border p-4">
-          <div className="rounded-lg border border-border bg-surface-muted/60 p-3.5">
-            <p className="text-xs font-semibold text-foreground">
-              KIC Recruitment 2027
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Projections use monthly compounding and are for educational
-              planning only.
+        <div className="border-t border-border p-3.5">
+          <div className="rounded-xl border border-border bg-surface-muted/60 p-3">
+            <div className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <p className="text-xs font-semibold text-foreground">
+                KIC Demo Workspace
+              </p>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+              Demo portfolios &amp; paper trading run on PostgreSQL. Live quotes
+              are clearly marked.
             </p>
           </div>
         </div>
@@ -216,7 +299,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Mobile navigation"
         >
           <div
-            className="fixed inset-0 bg-[#0B1F3A]/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-border bg-surface shadow-xl">
@@ -236,17 +319,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex-1 overflow-y-auto">
               {renderNavLinks(() => setMobileMenuOpen(false))}
             </div>
-            <div className="border-t border-border p-4">
-              <p className="text-xs text-muted-foreground">
-                DCA Planner &amp; Saver — Kasetsart Investment Club
-              </p>
-            </div>
           </div>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-screen flex-col lg:pl-60">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface/95 px-4 backdrop-blur-xs sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Button
@@ -269,14 +347,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {!pathname.startsWith("/calculator") && (
-              <Button asChild size="sm" variant="secondary" className="hidden sm:inline-flex">
-                <Link href="/calculator">
-                  <Plus className="h-4 w-4" />
-                  New Calculation
-                </Link>
-              </Button>
-            )}
+            <Button
+              asChild
+              size="sm"
+              className="hidden bg-violet-600 text-white hover:bg-violet-700 sm:inline-flex"
+            >
+              <Link href="/simulated">
+                <Plus className="h-4 w-4" />
+                Simulate Trade
+              </Link>
+            </Button>
             <Button
               variant="outline"
               size="icon"
@@ -293,7 +373,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
           {children}
         </main>
       </div>

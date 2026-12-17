@@ -3,35 +3,35 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f9fafb;
+  --foreground: #111827;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --primary: #0b1f3a;
+  --surface-muted: #f3f4f6;
+  --primary: #6d28d9;
   --primary-foreground: #ffffff;
-  --secondary: #2563eb;
+  --secondary: #4f46e5;
   --secondary-foreground: #ffffff;
   --accent: #10b981;
   --accent-foreground: #ffffff;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
+  --muted-foreground: #6b7280;
+  --border: #e5e7eb;
   --danger: #dc2626;
   --danger-foreground: #ffffff;
 }
 
 .dark {
-  --background: #09101d;
-  --foreground: #f1f5f9;
-  --surface: #0f172a;
-  --surface-muted: #1e293b;
-  --primary: #2563eb;
+  --background: #0b0f19;
+  --foreground: #f3f4f6;
+  --surface: #111827;
+  --surface-muted: #1f2937;
+  --primary: #7c3aed;
   --primary-foreground: #ffffff;
-  --secondary: #3b82f6;
+  --secondary: #6366f1;
   --secondary-foreground: #ffffff;
   --accent: #10b981;
   --accent-foreground: #ffffff;
-  --muted-foreground: #94a3b8;
-  --border: #1e293b;
+  --muted-foreground: #9ca3af;
+  --border: #1f2937;
   --danger: #ef4444;
   --danger-foreground: #ffffff;
 }

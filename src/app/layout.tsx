@@ -11,11 +11,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "DCA Planner & Saver — KIC Recruitment 2027",
-    template: "%s | DCA Planner & Saver",
+    default: "KIC Portfolio — Investment Portfolio & DCA Platform",
+    template: "%s | KIC Portfolio",
   },
   description:
-    "Plan your Dollar-Cost Averaging investments, visualize compound growth, and manage saved investment plans with Kasetsart Investment Club.",
+    "Track multi-asset investments, analyze P&L performance, explore live markets, run paper-trading simulations, and plan long-term DCA growth with Kasetsart Investment Club.",
 };
 
 export default function RootLayout({
