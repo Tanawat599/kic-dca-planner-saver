@@ -475,6 +475,7 @@ export function CalculatorWorkspace({
               <ResultsPanel
                 result={result}
                 initialInvestment={lastInputs.initialInvestment}
+                compact
                 headerAction={
                   <SavePlanDialog inputs={lastInputs} result={result} />
                 }

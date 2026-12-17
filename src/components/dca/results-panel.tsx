@@ -20,12 +20,14 @@ interface ResultsPanelProps {
   result: DcaCalculationResult;
   initialInvestment?: number;
   headerAction?: React.ReactNode;
+  compact?: boolean;
 }
 
 export function ResultsPanel({
   result,
   initialInvestment = 0,
   headerAction,
+  compact = false,
 }: ResultsPanelProps) {
   const [viewMode, setViewMode] = React.useState<"chart" | "table">("chart");
 
@@ -58,22 +60,36 @@ export function ResultsPanel({
       </div>
 
       {/* 3 Primary Metric Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div
+        className={
+          compact
+            ? "grid gap-4 sm:grid-cols-2"
+            : "grid gap-4 md:grid-cols-3"
+        }
+      >
         {/* Highlighted Primary Metric: Total Portfolio Value */}
-        <Card className="border-[#0B1F3A] bg-[#0B1F3A] text-white shadow-sm md:order-3 dark:border-[#2563EB]/60 dark:bg-[#0F2447]">
+        <Card
+          className={`border-[#0B1F3A] bg-[#0B1F3A] text-white shadow-sm dark:border-[#2563EB]/60 dark:bg-[#0F2447] ${
+            compact ? "sm:col-span-2" : "md:order-3"
+          }`}
+        >
           <CardContent className="p-5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium uppercase tracking-wider text-slate-300">
                 Total Portfolio Value
               </span>
-              <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-medium text-[#34D399]">
+              <span className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-medium text-[#34D399]">
                 Projected
               </span>
             </div>
-            <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums text-white sm:text-[26px]">
+            <p
+              className={`mt-2.5 font-bold tracking-tight tabular-nums text-white ${
+                compact ? "text-2xl sm:text-3xl" : "text-xl xl:text-2xl"
+              }`}
+            >
               {formatTHB(result.totalValue)}
             </p>
-            <p className="mt-2 text-xs text-slate-300">
+            <p className="mt-1.5 text-xs text-slate-300">
               Final projected value after{" "}
               <span className="font-medium text-white">
                 {result.yearlyBreakdown.length}{" "}
@@ -84,34 +100,34 @@ export function ResultsPanel({
         </Card>
 
         {/* Total Principal Invested */}
-        <Card className="md:order-1">
+        <Card className={compact ? "" : "md:order-1"}>
           <CardContent className="p-5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Total Principal Invested
               </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-muted text-foreground">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-foreground">
                 <Wallet className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums text-foreground">
+            <p className="mt-2.5 text-xl font-bold tracking-tight tabular-nums text-foreground xl:text-2xl">
               {formatTHB(result.totalPrincipal)}
             </p>
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               Initial lump sum + all monthly contributions
             </p>
           </CardContent>
         </Card>
 
         {/* Compound Profit */}
-        <Card className="md:order-2">
+        <Card className={compact ? "" : "md:order-2"}>
           <CardContent className="p-5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Compound Profit
               </span>
               <div
-                className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                   isNegativeProfit
                     ? "bg-[#DC2626]/10 text-[#DC2626] dark:text-[#F87171]"
                     : "bg-[#10B981]/10 text-[#059669] dark:text-[#34D399]"
@@ -125,7 +141,7 @@ export function ResultsPanel({
               </div>
             </div>
             <p
-              className={`mt-3 text-2xl font-bold tracking-tight tabular-nums ${
+              className={`mt-2.5 text-xl font-bold tracking-tight tabular-nums xl:text-2xl ${
                 isPositiveProfit
                   ? "text-[#059669] dark:text-[#34D399]"
                   : isNegativeProfit
@@ -133,12 +149,10 @@ export function ResultsPanel({
                     : "text-foreground"
               }`}
             >
-              {isPositiveProfit ? "+" : ""}
-              {formatTHB(result.compoundProfit)}
+              {`${isPositiveProfit ? "+" : ""}${formatTHB(result.compoundProfit)}`}
             </p>
-            <p className="mt-2 text-xs text-muted-foreground tabular-nums">
-              {profitPercent >= 0 ? "+" : ""}
-              {profitPercent.toFixed(2)}% cumulative return on principal
+            <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+              {`${profitPercent >= 0 ? "+" : ""}${profitPercent.toFixed(2)}% cumulative return on principal`}
             </p>
           </CardContent>
         </Card>
