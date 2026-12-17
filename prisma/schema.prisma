@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model InvestmentPlan {
+  id                String   @id @default(cuid())
+  name              String
+  description       String?
+  initialInvestment Float
+  monthlyInvestment Float
+  durationYears     Int
+  annualReturnRate  Float
+  totalPrincipal    Float
+  compoundProfit    Float
+  totalValue        Float
+  yearlyBreakdown   Json
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([createdAt])
+}
