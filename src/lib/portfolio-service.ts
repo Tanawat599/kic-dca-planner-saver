@@ -36,15 +36,38 @@ import type {
 export const DEMO_USER_EMAIL = "demo@kic.ku.ac.th";
 
 export async function getDemoUser() {
-  return prisma.user.upsert({
+  const existing = await prisma.user.findUnique({
     where: { email: DEMO_USER_EMAIL },
-    update: {},
-    create: {
-      email: DEMO_USER_EMAIL,
-      name: "KIC Demo Investor",
-      baseCurrency: "THB",
-    },
   });
+  if (existing) return existing;
+
+  try {
+    return await prisma.user.create({
+      data: {
+        email: DEMO_USER_EMAIL,
+        name: "KIC Demo Investor",
+        baseCurrency: "THB",
+      },
+    });
+  } catch {
+    // Handle concurrent first-request creation race safely
+    const fallback = await prisma.user.findUnique({
+      where: { email: DEMO_USER_EMAIL },
+    });
+    if (fallback) return fallback;
+    throw new Error("Failed to initialize demo user.");
+  }
+}
+
+function downsampleSnapshots<T>(items: T[], maxPoints = 140): T[] {
+  if (items.length <= maxPoints) return items;
+  const result: T[] = [items[0]];
+  const step = (items.length - 1) / (maxPoints - 1);
+  for (let i = 1; i < maxPoints - 1; i++) {
+    result.push(items[Math.round(i * step)]);
+  }
+  result.push(items[items.length - 1]);
+  return result;
 }
 
 export async function getUsdThbRate(): Promise<number> {
@@ -366,9 +389,9 @@ export async function getPortfolioDetail(
     allSnapshots.push(livePoint);
   }
 
-  const filteredSnapshots = filterSnapshotsByTimeframe(
-    allSnapshots,
-    timeframe as TimeframeKey
+  const filteredSnapshots = downsampleSnapshots(
+    filterSnapshotsByTimeframe(allSnapshots, timeframe as TimeframeKey),
+    140
   );
   const periodPerformance = computePeriodPerformance(
     allSnapshots,

@@ -68,6 +68,7 @@ export function formatDate(isoString: string): string {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   }).format(date);
 }
 
@@ -79,6 +80,7 @@ export function formatDateTime(isoString: string): string {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Asia/Bangkok",
   }).format(date);
 }
 

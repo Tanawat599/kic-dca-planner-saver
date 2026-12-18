@@ -45,6 +45,11 @@ export function AssetDetailClient({ initialDetail }: AssetDetailClientProps) {
   const [detail, setDetail] = React.useState(initialDetail);
   const [timeframe, setTimeframe] = React.useState<TimeframeValue>("1Y");
   const [loading, setLoading] = React.useState(false);
+  const isMounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const handleTimeframe = async (tf: TimeframeValue) => {
     setTimeframe(tf);
@@ -213,69 +218,73 @@ export function AssetDetailClient({ initialDetail }: AssetDetailClientProps) {
               loading && "opacity-60"
             )}
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={history}
-                margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="assetPriceFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="5%"
-                      stopColor={isPeriodPos ? "#10B981" : "#EF4444"}
-                      stopOpacity={0.25}
-                    />
-                    <stop
-                      offset="95%"
-                      stopColor={isPeriodPos ? "#10B981" : "#EF4444"}
-                      stopOpacity={0.02}
-                    />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="var(--border)"
-                />
-                <XAxis
-                  dataKey="date"
-                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                  axisLine={false}
-                  tickLine={false}
-                  minTickGap={36}
-                />
-                <YAxis
-                  domain={["auto", "auto"]}
-                  tickFormatter={(v) => formatCurrency(Number(v), asset.currency)}
-                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={78}
-                />
-                <Tooltip
-                  formatter={(v) => [
-                    formatCurrency(Number(v), asset.currency),
-                    "Close",
-                  ]}
-                  labelFormatter={(l) => formatDate(String(l))}
-                  contentStyle={{
-                    borderRadius: "12px",
-                    borderColor: "var(--border)",
-                    backgroundColor: "var(--surface)",
-                    fontSize: "12px",
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="close"
-                  stroke={isPeriodPos ? "#10B981" : "#EF4444"}
-                  strokeWidth={2.2}
-                  fill="url(#assetPriceFill)"
-                  dot={false}
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            {isMounted ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={history}
+                  margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="assetPriceFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop
+                        offset="5%"
+                        stopColor={isPeriodPos ? "#10B981" : "#EF4444"}
+                        stopOpacity={0.25}
+                      />
+                      <stop
+                        offset="95%"
+                        stopColor={isPeriodPos ? "#10B981" : "#EF4444"}
+                        stopOpacity={0.02}
+                      />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="var(--border)"
+                  />
+                  <XAxis
+                    dataKey="date"
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    axisLine={false}
+                    tickLine={false}
+                    minTickGap={36}
+                  />
+                  <YAxis
+                    domain={["auto", "auto"]}
+                    tickFormatter={(v) => formatCurrency(Number(v), asset.currency)}
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={78}
+                  />
+                  <Tooltip
+                    formatter={(v) => [
+                      formatCurrency(Number(v), asset.currency),
+                      "Close",
+                    ]}
+                    labelFormatter={(l) => formatDate(String(l))}
+                    contentStyle={{
+                      borderRadius: "12px",
+                      borderColor: "var(--border)",
+                      backgroundColor: "var(--surface)",
+                      fontSize: "12px",
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="close"
+                    stroke={isPeriodPos ? "#10B981" : "#EF4444"}
+                    strokeWidth={2.2}
+                    fill="url(#assetPriceFill)"
+                    dot={false}
+                    isAnimationActive={false}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full w-full animate-pulse rounded-xl bg-surface-muted/50" />
+            )}
           </div>
         </div>
       </div>

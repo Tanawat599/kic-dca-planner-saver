@@ -65,6 +65,11 @@ export function PnlPerformanceChart({
   loading = false,
 }: PnlPerformanceChartProps) {
   const [mode, setMode] = React.useState<ChartMode>("VALUE");
+  const isMounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const isPositive = periodPerformance.profitLossTHB >= 0;
 
@@ -218,6 +223,8 @@ export function PnlPerformanceChart({
           <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">
             No historical snapshots available yet.
           </div>
+        ) : !isMounted ? (
+          <div className="h-full w-full animate-pulse rounded-xl bg-surface-muted/50" />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart

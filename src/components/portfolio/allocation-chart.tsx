@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { formatPercent, formatTHB } from "@/lib/format";
 import type { AllocationSliceDTO } from "@/types/portfolio";
@@ -13,6 +14,12 @@ export function AllocationChart({
   slices,
   title = "Asset Allocation",
 }: AllocationChartProps) {
+  const isMounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
   return (
     <div className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
       <div className="flex items-center justify-between">
@@ -29,34 +36,38 @@ export function AllocationChart({
       ) : (
         <div className="mt-4 grid items-center gap-4 sm:grid-cols-2">
           <div className="h-48 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={slices}
-                  dataKey="valueTHB"
-                  nameKey="label"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={52}
-                  outerRadius={78}
-                  paddingAngle={2}
-                  isAnimationActive={false}
-                >
-                  {slices.map((slice) => (
-                    <Cell key={slice.key} fill={slice.color} stroke="none" />
-                  ))}
-                </Pie>
-                <Tooltip
-                  formatter={(value) => formatTHB(Number(value))}
-                  contentStyle={{
-                    borderRadius: "12px",
-                    borderColor: "var(--border)",
-                    backgroundColor: "var(--surface)",
-                    fontSize: "12px",
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+            {isMounted ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={slices}
+                    dataKey="valueTHB"
+                    nameKey="label"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={52}
+                    outerRadius={78}
+                    paddingAngle={2}
+                    isAnimationActive={false}
+                  >
+                    {slices.map((slice) => (
+                      <Cell key={slice.key} fill={slice.color} stroke="none" />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value) => formatTHB(Number(value))}
+                    contentStyle={{
+                      borderRadius: "12px",
+                      borderColor: "var(--border)",
+                      backgroundColor: "var(--surface)",
+                      fontSize: "12px",
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full w-full animate-pulse rounded-full bg-surface-muted/50" />
+            )}
           </div>
 
           <div className="space-y-2.5">
